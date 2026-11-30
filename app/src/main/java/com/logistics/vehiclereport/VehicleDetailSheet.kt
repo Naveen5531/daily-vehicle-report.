@@ -254,7 +254,7 @@ object VehicleDetailSheet {
         }
         val add = a.getString(R.string.det_add)
         val day = SimpleDateFormat("d MMM", Locale.getDefault())
-        val store = if (shown.route.contains("+")) null else m.matchStore(shown.route)
+        val store = if (shown.route.contains("+")) null else storeFor(shown.route, m)
         val rate = store?.let { st -> RateCard.get(a).lookup(st.store.code, shown.type) }
         for (f in fields) {
             // The store / route is the current trip: the latest WhatsApp post wins over what is saved in the list.
@@ -267,7 +267,7 @@ object VehicleDetailSheet {
             val extra = when (f.label) {
                 R.string.field_transporter -> if (value.isBlank()) "" else
                     m.resolveVendor(value, "", "", value)?.code?.takeIf { it.isNotBlank() }?.let { a.getString(R.string.opt_code, it) }.orEmpty()
-                R.string.field_route -> if (value.contains("+")) "" else m.matchStore(value)?.let { st ->
+                R.string.field_route -> if (value.contains("+")) "" else storeFor(value, m)?.let { st ->
                     val full = "${st.store.code} ${st.store.name}"
                     if (value.equals(full, true)) st.store.region else Ui.joinNonBlank(full, st.store.region)
                 }.orEmpty()
@@ -334,7 +334,7 @@ object VehicleDetailSheet {
             // A post shows it was sent; reported / departed is marked by hand above.
             Ui.styleState(tag, if (p.match == MatchType.MULTI) TodayState.CHECK else TodayState.REPORTED)
             if (p.match != MatchType.MULTI) tag.setText(R.string.st_posted)
-            val st = m.matchStore(p.city)
+            val st = storeFor(p.city, m)
             r.findViewById<TextView>(R.id.postWhere).text = "→ " + if (p.city.contains("+")) PostedDetails.routeOf(a, p.city) else (st?.let { Ui.joinNonBlank("${it.store.code} ${it.store.name}", it.store.region) }
                 ?: p.city.ifBlank { a.getString(R.string.location_unknown) })
             r.findViewById<TextView>(R.id.postWho).text = Ui.joinNonBlank(
@@ -355,6 +355,16 @@ object VehicleDetailSheet {
                 p.isNotEmpty() && (p == n || (p.length <= 4 && p.all { it.isDigit() } && n.endsWith(p)))
             }
             .maxByOrNull { it.time }
+    }
+
+    /**
+     * The store a written place is matched to. A store code typed at the start ("5223 ...") must be that store:
+     * a name-only match to another store (e.g. "5222 Guntur") is not shown, so one trip never shows two stores.
+     */
+    private fun storeFor(text: String, m: Masters): StoreMatch? {
+        val st = m.matchStore(text) ?: return null
+        val written = Regex("^\\d+").find(text.trim())?.value ?: return st
+        return if (written == st.store.code.toString()) st else null
     }
 
     /** For the Vehicles list: what WhatsApp posts say about each vehicle. */
