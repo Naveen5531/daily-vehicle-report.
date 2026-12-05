@@ -109,6 +109,7 @@ class PlanTab(private val a: MainActivity, root: View) {
         root.findViewById<View>(R.id.planExcel).setOnClickListener { a.pickPlanExcel() }
         root.findViewById<View>(R.id.planSizes).setOnClickListener { editSizes() }
         root.findViewById<View>(R.id.planExport).setOnClickListener { export() }
+        root.findViewById<View>(R.id.planAllotment).setOnClickListener { Allotment.show(a, result?.loads.orEmpty()) }
         root.findViewById<View>(R.id.planClubExport).setOnClickListener { exportClubbing() }
         root.findViewById<View>(R.id.planClear).setOnClickListener {
             MaterialAlertDialogBuilder(a)
