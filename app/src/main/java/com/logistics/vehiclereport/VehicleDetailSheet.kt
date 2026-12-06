@@ -302,7 +302,8 @@ object VehicleDetailSheet {
         if (shown.mobile.isNotBlank()) {
             if (CallHistory.allowed(a)) {
                 val last = CallHistory.lastOutgoing(a, shown.mobile)
-                row(a.getString(R.string.det_last_call), last?.let { CallHistory.describe(it) } ?: a.getString(R.string.det_no_call))
+                row(a.getString(R.string.det_last_call), last?.let { CallHistory.describe(it) } ?: a.getString(R.string.det_no_call),
+                    sub = last?.let { a.getString(R.string.det_vehicle_then, a.getString(statusAt(a, number, posts, it.time))) }.orEmpty())
             } else {
                 row(a.getString(R.string.det_last_call), a.getString(R.string.det_calllog_off),
                     action = a.getString(R.string.det_allow), onAction = {
@@ -353,6 +354,21 @@ object VehicleDetailSheet {
                 a.getString(R.string.det_by, p.senders.joinToString(", ").ifBlank { p.sender }),
                 p.size, p.mobile, if (p.replacement.isNotBlank()) a.getString(R.string.replacement_line, p.replacement) else "")
             list.addView(r)
+        }
+    }
+
+    /**
+     * The vehicle's status at time [t] on that day: Departed or Reported when the DC had marked it by then,
+     * Yet to report when it was already posted, otherwise Not posted.
+     */
+    private fun statusAt(a: MainActivity, number: String, posts: List<VehicleRecord>, t: Long): Int {
+        val day = ReportBuilder.startOfDay(t)
+        val mark = GateMarks.gates(a).forDay(day)[number]
+        return when {
+            mark != null && mark.departedAt in 1..t -> R.string.gate_departed
+            mark != null && mark.reportedAt in 1..t -> R.string.st_reported
+            posts.any { it.time in day..t } -> R.string.gate_yet
+            else -> R.string.st_not_posted
         }
     }
 

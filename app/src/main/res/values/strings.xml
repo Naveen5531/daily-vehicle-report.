@@ -945,4 +945,5 @@ On Poco / HyperOS: open App info → Battery saver → No restrictions, and turn
     <string name="det_no_call">No outgoing call to this number in this phone\'s log</string>
     <string name="det_calllog_off">Call log access is off</string>
     <string name="det_allow">Allow</string>
+    <string name="det_vehicle_then">Vehicle then: %1$s</string>
 </resources>
