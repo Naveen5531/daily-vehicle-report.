@@ -82,9 +82,41 @@ object Ui {
         for ((gate, id) in ids) {
             val b = group.findViewById<View>(id) ?: continue
             b.isSelected = gate == shown
+            // Each status has its own colour: solid when chosen, a light tint when not.
+            if (b is android.widget.TextView) {
+                val tone = color(b.context, statusTone(gate))
+                val chosen = gate == shown
+                b.backgroundTintList = ColorStateList.valueOf(if (chosen) tone else tinted(tone, TINT_ALPHA))
+                b.setTextColor(if (chosen) android.graphics.Color.WHITE else tone)
+            }
             // Tapping the chosen one clears it; another one marks it.
             b.setOnClickListener { group.post { onPick(if (gate == shown) null else gate) } }
         }
+    }
+
+    private const val TINT_ALPHA = 0x1F
+
+    /** Colour of each status: Yet to report blue, Reported green, Departed grey. */
+    private fun statusTone(gate: Gate) = when (gate) {
+        Gate.YET -> R.color.wait
+        Gate.REPORTED -> R.color.ok
+        Gate.DEPARTED -> R.color.gone
+    }
+
+    private fun tinted(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
+
+    /** A filter chip in its status colour: solid when ticked, a light tint when not. */
+    fun toneChip(chip: com.google.android.material.chip.Chip, state: TodayState) {
+        val gate = when (state) {
+            TodayState.YET -> Gate.YET
+            TodayState.REPORTED -> Gate.REPORTED
+            TodayState.DEPARTED -> Gate.DEPARTED
+            else -> return
+        }
+        val solid = color(chip.context, statusTone(gate))
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        chip.chipBackgroundColor = ColorStateList(states, intArrayOf(solid, tinted(solid, TINT_ALPHA)))
+        chip.setTextColor(ColorStateList(states, intArrayOf(android.graphics.Color.WHITE, solid)))
     }
 
     fun joinNonBlank(vararg parts: String, sep: String = " · ") = parts.filter { it.isNotBlank() }.joinToString(sep)

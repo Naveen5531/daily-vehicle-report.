@@ -517,7 +517,10 @@ class TodayTab(private val a: MainActivity, root: View) {
         chipAll.text = a.getString(R.string.chip_all, total)
         val chipText = mapOf(TodayState.NOT_POSTED to R.string.chip_not_posted, TodayState.YET to R.string.chip_yet,
             TodayState.REPORTED to R.string.chip_reported, TodayState.DEPARTED to R.string.chip_departed, TodayState.CHECK to R.string.chip_check)
-        chipFor.forEach { (st, chip) -> chip.text = a.getString(chipText.getValue(st), counts.getValue(st)) }
+        chipFor.forEach { (st, chip) ->
+            chip.text = a.getString(chipText.getValue(st), counts.getValue(st))
+            Ui.toneChip(chip, st)
+        }
         val last4 = days.count { it.last4Only && it.gate == null }
         chipLast4.text = a.getString(R.string.chip_last4, last4)
         chipLast4.visibility = if (last4 > 0 || last4Filter) View.VISIBLE else View.GONE
