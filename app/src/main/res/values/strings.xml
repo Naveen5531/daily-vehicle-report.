@@ -940,4 +940,5 @@ On Poco / HyperOS: open App info → Battery saver → No restrictions, and turn
     <string name="allot_vendor_line">%1$s: %2$d of %3$d vehicles (fleet share %4$d%%)</string>
     <string name="allot_vehicle_line">Vehicle %1$d · %2$s · %3$d CFT</string>
     <string name="allot_no_vendor">No vendor</string>
+    <string name="allot_spare_line">Vehicle %1$d · Spare · %2$s · for %3$s</string>
 </resources>
