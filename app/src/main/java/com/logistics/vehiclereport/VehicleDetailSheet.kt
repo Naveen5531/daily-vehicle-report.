@@ -298,6 +298,18 @@ object VehicleDetailSheet {
             }
         }
         if (rate != null) row(a.getString(R.string.det_rate), "₹ " + RatesTab.formatAmount(rate.amount), sub = rate.vehicleType)
+        // Your last outgoing call to this driver, from the phone's call log (asks for the permission once).
+        if (shown.mobile.isNotBlank()) {
+            if (CallHistory.allowed(a)) {
+                val last = CallHistory.lastOutgoing(a, shown.mobile)
+                row(a.getString(R.string.det_last_call), last?.let { CallHistory.describe(it) } ?: a.getString(R.string.det_no_call))
+            } else {
+                row(a.getString(R.string.det_last_call), a.getString(R.string.det_calllog_off),
+                    action = a.getString(R.string.det_allow), onAction = {
+                        androidx.core.app.ActivityCompat.requestPermissions(a, arrayOf(CallHistory.PERMISSION), CallHistory.REQUEST_CODE)
+                    })
+            }
+        }
         row(a.getString(R.string.det_from), Masters.DISPATCH_FROM)
 
         // ---- Buttons ----
