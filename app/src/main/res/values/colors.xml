@@ -33,6 +33,16 @@
     <color name="gone_bg">#EAEFF3</color>
     <color name="sky">#CFE0FF</color>
     <color name="gray_bg">#EEF6F6</color>
+    <!-- Status colours: solid fill when chosen, text colour when not, text on the solid fill -->
+    <color name="status_yet">#F4A6A0</color>
+    <color name="status_yet_text">#B3261E</color>
+    <color name="status_yet_on">#3B0D08</color>
+    <color name="status_reported">#FFE27A</color>
+    <color name="status_reported_text">#8A6A00</color>
+    <color name="status_reported_on">#3D2E00</color>
+    <color name="status_departed">#15803D</color>
+    <color name="status_departed_text">#15803D</color>
+    <color name="status_departed_on">#FFFFFF</color>
     <color name="warn_bg">#FFF6E0</color>
     <color name="warn_text">#8A5A00</color>
     <color name="warn_line">#F5DFA6</color>

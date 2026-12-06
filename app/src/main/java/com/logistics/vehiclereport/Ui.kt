@@ -84,10 +84,10 @@ object Ui {
             b.isSelected = gate == shown
             // Each status has its own colour: solid when chosen, a light tint when not.
             if (b is android.widget.TextView) {
-                val tone = color(b.context, statusTone(gate))
+                val (fill, text, on) = statusColors(b.context, gate)
                 val chosen = gate == shown
-                b.backgroundTintList = ColorStateList.valueOf(if (chosen) tone else tinted(tone, TINT_ALPHA))
-                b.setTextColor(if (chosen) android.graphics.Color.WHITE else tone)
+                b.backgroundTintList = ColorStateList.valueOf(if (chosen) fill else tinted(fill, TINT_ALPHA))
+                b.setTextColor(if (chosen) on else text)
             }
             // Tapping the chosen one clears it; another one marks it.
             b.setOnClickListener { group.post { onPick(if (gate == shown) null else gate) } }
@@ -96,11 +96,11 @@ object Ui {
 
     private const val TINT_ALPHA = 0x1F
 
-    /** Colour of each status: Yet to report blue, Reported green, Departed grey. */
-    private fun statusTone(gate: Gate) = when (gate) {
-        Gate.YET -> R.color.wait
-        Gate.REPORTED -> R.color.ok
-        Gate.DEPARTED -> R.color.gone
+    /** Colours of each status: the solid fill when chosen, the text when not, and the text on the fill. */
+    private fun statusColors(c: Context, gate: Gate): Triple<Int, Int, Int> = when (gate) {
+        Gate.YET -> Triple(color(c, R.color.status_yet), color(c, R.color.status_yet_text), color(c, R.color.status_yet_on))
+        Gate.REPORTED -> Triple(color(c, R.color.status_reported), color(c, R.color.status_reported_text), color(c, R.color.status_reported_on))
+        Gate.DEPARTED -> Triple(color(c, R.color.status_departed), color(c, R.color.status_departed_text), color(c, R.color.status_departed_on))
     }
 
     private fun tinted(color: Int, alpha: Int) = (color and 0x00FFFFFF) or (alpha shl 24)
@@ -113,10 +113,10 @@ object Ui {
             TodayState.DEPARTED -> Gate.DEPARTED
             else -> return
         }
-        val solid = color(chip.context, statusTone(gate))
+        val (fill, text, on) = statusColors(chip.context, gate)
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        chip.chipBackgroundColor = ColorStateList(states, intArrayOf(solid, tinted(solid, TINT_ALPHA)))
-        chip.setTextColor(ColorStateList(states, intArrayOf(android.graphics.Color.WHITE, solid)))
+        chip.chipBackgroundColor = ColorStateList(states, intArrayOf(fill, tinted(fill, TINT_ALPHA)))
+        chip.setTextColor(ColorStateList(states, intArrayOf(on, text)))
     }
 
     fun joinNonBlank(vararg parts: String, sep: String = " · ") = parts.filter { it.isNotBlank() }.joinToString(sep)
