@@ -9,26 +9,39 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlin.math.roundToInt
 
 /**
- * Allotment: gives each planned vehicle a vendor. Vendors share the vehicles in proportion to how many
- * vehicles each has in the vehicle list (fleet share). Loads are taken in plan order, and each goes to the
+ * Allotment: gives each planned vehicle a vendor. Vendors share the loads in proportion to the vehicles each
+ * one actually gave in the last 7 days (WhatsApp posts). Loads are taken in plan order, and each goes to the
  * vendor furthest below its share so far.
  */
 object Allotment {
 
     data class Row(val number: Int, val load: PlanLoad, val vendor: String)
 
-    /** Each vendor's share (0..1) of the fleet, from the vehicle list. Vehicles with no vendor are left out. */
-    fun fleetShare(vehicles: List<DedicatedVehicle>, m: Masters): Map<String, Double> {
-        val counts = LinkedHashMap<String, Int>()
-        for (v in vehicles) {
-            val written = v.transporter.trim()
-            if (written.isBlank()) continue
-            val name = m.resolveVendor(written, "", "", written)?.name?.trim()?.ifBlank { null } ?: written
-            counts[name] = (counts[name] ?: 0) + 1
+    private fun vendorName(written: String, m: Masters): String =
+        m.resolveVendor(written, "", "", written)?.name?.trim()?.ifBlank { null } ?: written
+
+    /**
+     * Each vendor's share (0..1) of the vehicles it gave in the last 7 days, counting each vehicle once.
+     * With no posts in that time, the vendors written in the vehicle list are used instead.
+     */
+    fun vendorShare(records: List<VehicleRecord>, vehicles: List<DedicatedVehicle>, m: Masters, now: Long): Map<String, Double> {
+        val since = now - 7 * ReportBuilder.DAY_MS
+        val given = LinkedHashMap<String, MutableSet<String>>()
+        for (r in records) {
+            val written = r.vendor.trim()
+            if (r.time < since || written.isBlank()) continue
+            given.getOrPut(vendorName(written, m)) { LinkedHashSet() }.add(r.vehicle)
         }
-        val total = counts.values.sum().toDouble()
+        if (given.isEmpty()) {
+            for (v in vehicles) {
+                val written = v.transporter.trim()
+                if (written.isBlank()) continue
+                given.getOrPut(vendorName(written, m)) { LinkedHashSet() }.add(v.number)
+            }
+        }
+        val total = given.values.sumOf { it.size }.toDouble()
         if (total <= 0.0) return emptyMap()
-        return counts.mapValues { it.value / total }
+        return given.mapValues { it.value.size / total }
     }
 
     /** Gives every load a vendor in plan order. With no vendors known, the vendor is left blank. */
@@ -54,7 +67,7 @@ object Allotment {
             return
         }
         val snapshot = a.loadSnapshot()
-        val share = fleetShare(snapshot.vehicles, MasterData.get(a))
+        val share = vendorShare(snapshot.records, snapshot.vehicles, MasterData.get(a), System.currentTimeMillis())
         val rows = assign(loads, share)
         val d = a.resources.displayMetrics.density
         fun dp(x: Int) = (x * d).toInt()

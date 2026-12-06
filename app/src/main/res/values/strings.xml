@@ -934,7 +934,7 @@ On Poco / HyperOS: open App info → Battery saver → No restrictions, and turn
     <string name="backup_last">Last backup: %1$s</string>
     <string name="plan_allotment">Allotment</string>
     <string name="allot_title">Allotment: vendor for each vehicle</string>
-    <string name="allot_help">Vendors get vehicles in proportion to how many vehicles each has in the vehicle list.</string>
+    <string name="allot_help">Vendors get vehicles in proportion to the vehicles they gave in the last 7 days.</string>
     <string name="allot_no_plan">Make the plan first (read the sheet), then open Allotment.</string>
     <string name="allot_no_vendors">No vendors in the vehicle list yet. Add the vehicles with their vendor, then open Allotment again.</string>
     <string name="allot_vendor_line">%1$s: %2$d of %3$d vehicles (fleet share %4$d%%)</string>
