@@ -112,6 +112,7 @@
                 app:icon="@drawable/ic_upload" />
         </LinearLayout>
 
+        <!-- Tools: one row of four equal buttons, icon above the label so no label breaks mid-word -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -127,10 +128,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
                 android:text="@string/plan_sizes"
-                app:icon="@drawable/ic_truck" />
+                android:textSize="12sp"
+                app:icon="@drawable/ic_truck"
+                app:iconGravity="top"
+                app:iconTint="#EA580C" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/planExport"
@@ -140,10 +147,16 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
                 android:text="@string/plan_export"
-                app:icon="@drawable/ic_download" />
+                android:textSize="12sp"
+                app:icon="@drawable/ic_download"
+                app:iconGravity="top"
+                app:iconTint="#BE185D" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/planAllotment"
@@ -153,10 +166,16 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
                 android:text="@string/plan_allotment"
-                app:icon="@drawable/ic_truck" />
+                android:textSize="12sp"
+                app:icon="@drawable/ic_truck"
+                app:iconGravity="top"
+                app:iconTint="#7C3AED" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/planClear"
@@ -164,11 +183,17 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:layout_weight="0.8"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
                 android:text="@string/plan_new"
-                app:icon="@drawable/ic_add" />
+                android:textSize="12sp"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="top"
+                app:iconTint="#0F5C5C" />
         </LinearLayout>
 
         <!-- Clubbing: title with the on/off switch, one line of help, the map status, then the four actions in a 2 x 2 grid. -->

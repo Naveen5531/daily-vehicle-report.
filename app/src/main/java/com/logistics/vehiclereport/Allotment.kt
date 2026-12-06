@@ -1,6 +1,11 @@
 package com.logistics.vehiclereport
 
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -88,7 +93,25 @@ object Allotment {
         }
     }
 
-    /** Opens the allotment for the plan on screen: each vehicle with its vendor, and the vendors that get vehicles. */
+    // Colours follow the Plan screen: white cards, cream for the day store, teal for numbers and bars.
+    private val PAGE = Color.parseColor("#F4F8F7")
+    private val WHITE = Color.WHITE
+    private val CREAM = Color.parseColor("#FDF6E3")
+    private val INK = Color.parseColor("#1B2A2A")
+    private val MUTED = Color.parseColor("#6B7C7A")
+    private val TEAL = Color.parseColor("#2F6B63")
+    private val MINT = Color.parseColor("#EAF4F2")
+    private val CHIP = Color.parseColor("#EEF5F4")
+    private val TRACK = Color.parseColor("#E3ECEA")
+    private val LINE = Color.parseColor("#DCE6E4")
+    private val AMBER = Color.parseColor("#FFE27A")
+    private val AMBER_TEXT = Color.parseColor("#8A6A00")
+    private val GREEN_TINT = Color.parseColor("#DFF5E6")
+    private val GREEN_TEXT = Color.parseColor("#1E7A45")
+    private val RED_TINT = Color.parseColor("#FDE3E0")
+    private val RED_TEXT = Color.parseColor("#B3261E")
+
+    /** Opens the allotment for the plan on screen: vendor summary, then one card per vehicle. */
     fun show(a: MainActivity, loads: List<PlanLoad>) {
         if (loads.isEmpty()) {
             android.widget.Toast.makeText(a, R.string.allot_no_plan, android.widget.Toast.LENGTH_LONG).show()
@@ -99,47 +122,109 @@ object Allotment {
         val rows = assign(slots(loads), share)
         val d = a.resources.displayMetrics.density
         fun dp(x: Int) = (x * d).toInt()
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
 
-        val col = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(24))
+        fun box(fill: Int, radius: Int, stroke: Int = 0) = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(radius).toFloat()
+            if (stroke != 0) setStroke(dp(1), stroke)
         }
-        fun line(t: String, bold: Boolean = false, muted: Boolean = false) {
-            col.addView(TextView(a).apply {
-                text = t
-                textSize = if (bold) 16f else 14f
-                if (bold) setTypeface(null, Typeface.BOLD)
-                if (muted) setTextColor(Ui.color(a, R.color.muted))
-                setPadding(0, dp(3), 0, dp(3))
-            })
+        fun label(t: String, sp: Float, color: Int, bold: Boolean = false) = TextView(a).apply {
+            this.text = t
+            textSize = sp
+            setTextColor(color)
+            if (bold) setTypeface(null, Typeface.BOLD)
+        }
+        fun pill(t: String, fill: Int, fg: Int) = label(t, 12f, fg, bold = true).apply {
+            background = box(fill, 20)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        fun vbox() = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        fun hbox() = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        fun spaced(v: View, below: Int): View {
+            v.layoutParams = LinearLayout.LayoutParams(match, wrap).apply { bottomMargin = dp(below) }
+            return v
+        }
+        fun bar(fraction: Float, color: Int) = hbox().apply {
+            background = box(TRACK, 4)
+            val f = fraction.coerceIn(0f, 1f)
+            addView(View(a).apply { background = box(color, 4) },
+                LinearLayout.LayoutParams(0, dp(6), maxOf(f, 0.001f)))
+            addView(View(a), LinearLayout.LayoutParams(0, dp(6), 1f - f))
         }
 
-        line(a.getString(R.string.allot_title), bold = true)
-        line(a.getString(R.string.allot_help), muted = true)
+        val col = vbox().apply { setPadding(dp(16), dp(16), dp(16), dp(24)) }
+        col.addView(label(a.getString(R.string.allot_title), 20f, INK, bold = true))
+        col.addView(spaced(label(a.getString(R.string.allot_help), 13f, MUTED), 14))
+
+        // Vendor summary: only the vendors that get vehicles this time.
         if (share.isEmpty()) {
-            line(a.getString(R.string.allot_no_vendors), muted = true)
+            col.addView(spaced(label(a.getString(R.string.allot_no_vendors), 13f, MUTED), 10))
         } else {
-            // Only the vendors that get vehicles this time.
-            val vendors = rows.filter { it.vendor.isNotBlank() }.groupingBy { it.vendor }.eachCount()
-            for ((vendor, got) in vendors.entries.sortedByDescending { it.value }) {
-                line(a.getString(R.string.allot_vendor_line, vendor, got, rows.size, (share.getValue(vendor) * 100).roundToInt()))
+            val got = rows.filter { it.vendor.isNotBlank() }.groupingBy { it.vendor }.eachCount()
+            val card = vbox().apply {
+                background = box(MINT, 16)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
             }
+            for ((vendor, n) in got.entries.sortedByDescending { it.value }) {
+                val pct = (share.getValue(vendor) * 100).roundToInt()
+                card.addView(hbox().apply {
+                    addView(vbox().apply {
+                        addView(label(vendor, 15f, INK, bold = true))
+                        addView(label("$n of ${rows.size} vehicles today · $pct% of last 7 days", 12f, MUTED))
+                    }, LinearLayout.LayoutParams(0, wrap, 1f))
+                    addView(label("$n", 22f, TEAL, bold = true))
+                })
+                card.addView(spaced(bar(n.toFloat() / rows.size, TEAL), 10))
+            }
+            col.addView(spaced(card, 14))
         }
-        line("")
+
+        // One card per vehicle: number, store(s), size and load chips, and the vendor on the right.
         for (r in rows) {
             val s = r.slot
-            if (s.spare) line(a.getString(R.string.allot_spare_line, r.number, s.size, s.stores), bold = true)
-            else line(a.getString(R.string.allot_vehicle_line, r.number, s.size, s.volume), bold = true)
-            if (!s.spare) line(s.stores, muted = true)
-            line(if (r.vendor.isBlank()) a.getString(R.string.allot_no_vendor) else r.vendor)
-            col.addView(android.view.View(a).apply {
-                setBackgroundColor(Ui.color(a, R.color.line))
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
-            })
+            val card = hbox().apply {
+                background = box(if (s.spare) CREAM else WHITE, 16, LINE)
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
+            card.addView(label("${r.number}", 15f, TEAL, bold = true).apply {
+                gravity = Gravity.CENTER
+                background = box(MINT, 22)
+            }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
+
+            val body = vbox()
+            body.addView(label(s.stores, 15f, INK, bold = true))
+            body.addView(hbox().apply {
+                if (s.size.isNotBlank()) {
+                    addView(pill(s.size, CHIP, TEAL), LinearLayout.LayoutParams(wrap, wrap).apply { marginEnd = dp(6) })
+                }
+                if (s.spare) {
+                    addView(pill("Spare", AMBER, AMBER_TEXT), LinearLayout.LayoutParams(wrap, wrap))
+                } else {
+                    addView(pill("Load ${s.volume}", CHIP, TEAL), LinearLayout.LayoutParams(wrap, wrap))
+                }
+            }.also { it.layoutParams = LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) } })
+            card.addView(body, LinearLayout.LayoutParams(0, wrap, 1f))
+
+            val vendorPill = if (r.vendor.isBlank()) pill(a.getString(R.string.allot_no_vendor), RED_TINT, RED_TEXT)
+            else pill(r.vendor, GREEN_TINT, GREEN_TEXT)
+            vendorPill.maxWidth = dp(130)
+            card.addView(vendorPill, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(8) })
+
+            col.addView(spaced(card, 10))
         }
 
         val dialog = BottomSheetDialog(a)
-        dialog.setContentView(ScrollView(a).apply { addView(col) })
+        dialog.setContentView(ScrollView(a).apply {
+            setBackgroundColor(PAGE)
+            addView(col)
+        })
         dialog.show()
     }
 }
