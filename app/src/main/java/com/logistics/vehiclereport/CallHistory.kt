@@ -21,16 +21,19 @@ object CallHistory {
 
     private fun last10(s: String) = s.filter { it.isDigit() }.takeLast(10)
 
-    /** The newest outgoing call to this mobile, or null. Matches on the last 10 digits. */
-    fun lastOutgoing(c: Context, mobile: String): Last? {
+    /**
+     * The newest outgoing call to this mobile since [since] (default: the start of today), or null.
+     * Matches on the last 10 digits. Calls from earlier days are not shown.
+     */
+    fun lastOutgoing(c: Context, mobile: String, since: Long = ReportBuilder.startOfDay()): Last? {
         val digits = last10(mobile)
         if (digits.length < 10 || !allowed(c)) return null
         return try {
             c.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls.DATE, CallLog.Calls.DURATION),
-                "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.NUMBER} LIKE ?",
-                arrayOf(CallLog.Calls.OUTGOING_TYPE.toString(), "%$digits"),
+                "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.NUMBER} LIKE ? AND ${CallLog.Calls.DATE} >= ?",
+                arrayOf(CallLog.Calls.OUTGOING_TYPE.toString(), "%$digits", since.toString()),
                 "${CallLog.Calls.DATE} DESC"
             )?.use { cur ->
                 if (cur.moveToFirst()) Last(cur.getLong(0), cur.getLong(1)) else null

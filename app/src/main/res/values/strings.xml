@@ -942,7 +942,7 @@ On Poco / HyperOS: open App info → Battery saver → No restrictions, and turn
     <string name="allot_no_vendor">No vendor</string>
     <string name="allot_spare_line">Vehicle %1$d · Spare · %2$s · for %3$s</string>
     <string name="det_last_call">Last call from you</string>
-    <string name="det_no_call">No outgoing call to this number in this phone\'s log</string>
+    <string name="det_no_call">No call to this number today</string>
     <string name="det_calllog_off">Call log access is off</string>
     <string name="det_allow">Allow</string>
     <string name="det_vehicle_then">Vehicle then: %1$s</string>
