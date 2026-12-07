@@ -382,12 +382,14 @@ class StoresTab(private val a: MainActivity, root: FrameLayout) {
         chipFix.setOnClickListener { filter = 1; chipFix.isChecked = true; chipAll.isChecked = false; refresh() }
         fChips.addView(chipAll); fChips.addView(chipFix, LinearLayout.LayoutParams(-2, -2).apply { marginStart = px(8) })
         col.addView(fChips)
-        col.addView(ScrollView(a).apply {
-            addView(list)
+        // One page scroll: the header and the list scroll together, so the results are always reachable
+        // even when the keyboard is open and the header is tall.
+        col.addView(list)
+        root.addView(ScrollView(a).apply {
             clipToPadding = false
             setPadding(0, 0, 0, px(90))
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(col, FrameLayout.LayoutParams(-1, -1))
+            addView(col)
+        }, FrameLayout.LayoutParams(-1, -1))
         root.addView(ExtendedFloatingActionButton(a).apply {
             setText(R.string.sm_add); setIconResource(R.drawable.ic_add)
             setOnClickListener { StoreLocations.editStore(a, null) { refresh() } }
